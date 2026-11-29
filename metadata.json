@@ -3,5 +3,6 @@
   "name": "Window Pinner",
   "description": "Moves new windows of configured applications to a fixed monitor and workspace. Rules are read from ~/.config/window-pinner/rules.json. Never resizes windows.",
   "shell-version": ["50", "51"],
-  "version": 3
+  "version": 4,
+  "url": "https://github.com/franzs/gnome-shell-extension-window-pinner"
 }
