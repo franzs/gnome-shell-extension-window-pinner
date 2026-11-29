@@ -23,8 +23,8 @@ writes the ZIP to `dist/`.
 Every merge to `main` publishes a GitHub release `v<version>`, where
 `<version>` is the `version` field in `metadata.json`. If a release for that
 version already exists, nothing is published, so bump `version` in the branch
-you want to release. Pushes to other branches are checked with
-[shexli](https://pypi.org/project/shexli/).
+you want to release. Pull requests to `main` are checked with
+[shexli](https://gitlab.gnome.org/Infrastructure/extensions-web/-/tree/master/shexli).
 
 ## Configure
 
