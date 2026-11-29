@@ -1,0 +1,7 @@
+{
+  "uuid": "window-pinner@franzs.github.com",
+  "name": "Window Pinner",
+  "description": "Moves new windows of configured applications to a fixed monitor and workspace. Rules are read from ~/.config/window-pinner/rules.json. Never resizes windows.",
+  "shell-version": ["50", "51"],
+  "version": 1
+}

@@ -1,0 +1,88 @@
+# Window Pinner
+
+Moves **new** windows of configured applications to a fixed monitor and/or
+workspace. Windows are only moved, never resized. Windows you move by hand
+afterwards stay where you put them.
+
+## Install (GNOME 50/51, Wayland)
+
+```bash
+gnome-extensions install --force window-pinner@franzs.github.com.zip
+# Wayland can't restart the shell: log out and back in, then
+gnome-extensions enable window-pinner@franzs.github.com
+```
+
+## Configure
+
+Create `~/.config/window-pinner/rules.json`. The file is reloaded
+automatically when you save it, so there's no need to log out after changes.
+
+```json
+{
+  "debug": true,
+  "rules": [
+    { "wmClass": "firefox", "monitor": "primary", "workspace": 3 },
+    { "wmClass": "org.gnome.Ptyxis", "title": "^htop", "monitor": "DP-2" }
+  ]
+}
+```
+
+Rules are checked top to bottom; the **first** matching rule wins.
+
+### Matching (at least one is required, all given ones must match)
+
+| Key       | Matches                                                                      |
+|-----------|------------------------------------------------------------------------------|
+| `wmClass` | WM class / Wayland app id, case-insensitive (e.g. `firefox`)                 |
+| `appId`   | GNOME's app id, i.e. the .desktop file name (e.g. `firefox.desktop`)         |
+| `title`   | JavaScript regular expression tested against the window title at first frame |
+
+### Targets (at least one is required)
+
+| Key         | Values                                                                                         |
+|-------------|------------------------------------------------------------------------------------------------|
+| `monitor`   | `"primary"`, a connector name like `"DP-2"` / `"HDMI-1"`, or Mutter's monitor index (0, 1, …) |
+| `workspace` | Workspace number, **starting at 1**                                                            |
+| `center`    | `true` to center the window on the target monitor (optional)                                   |
+
+With "Workspaces on primary display only", windows on the secondary monitor
+are on all workspaces, so `workspace` is ignored for them.
+
+Use a fixed number of workspaces (Settings → Multitasking); with dynamic
+workspaces a target workspace may not exist yet at login, and the rule's
+workspace part is then skipped.
+
+## Finding the right values
+
+Set `"debug": true` and watch the log while opening the app:
+
+```bash
+journalctl -f -o cat /usr/bin/gnome-shell | grep window-pinner
+```
+
+Each new window is logged with its `wmClass`, `appId`, title, monitor and
+workspace; monitors are listed with index, size and position on config load.
+
+Connected monitor connector names:
+
+```bash
+for s in /sys/class/drm/card*-*/status; do
+  [ "$(cat "$s")" = connected ] && basename "$(dirname "$s")" | sed 's/^card[0-9]*-//'
+done
+```
+
+## How it works
+
+On `window-created` the extension waits for the window's first frame. By
+then the app id is known and Mutter has finished its own placement. It then
+moves the window to the target monitor with `move_frame()` (same size, same
+offset, clamped into the work area; maximized/fullscreen windows use
+`move_to_monitor()` so they stay maximized) and finally changes the workspace.
+Dialogs, transient and skip-taskbar windows are ignored.
+
+## License
+
+Window Pinner is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version. See [LICENSE](LICENSE) for the full text.
