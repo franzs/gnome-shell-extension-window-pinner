@@ -54,15 +54,26 @@ automatically when you save it, so there's no need to log out after changes.
 ```json
 {
   "debug": true,
+  "switchToWorkspace": false,
   "rules": [
     { "wmClass": "org.gnome.Terminal", "monitor": "DP-2" },
-    { "wmClass": "org.mozilla.firefox", "monitor": "primary", "workspace": 3 },
+    { "wmClass": "org.mozilla.firefox", "monitor": "primary", "workspace": 3, "switchToWorkspace": true },
     { "wmClass": "net.thunderbird.Thunderbird", "monitor": "primary", "workspace": 4 }
   ]
 }
 ```
 
+Here a new Firefox window takes you along to workspace 3, while Thunderbird
+opens on workspace 4 in the background.
+
 Rules are checked top to bottom; the **first** matching rule wins.
+
+### Global options
+
+| Key                 | Values                                                                                  |
+|---------------------|-----------------------------------------------------------------------------------------|
+| `debug`             | `true` to log every new window and the monitor layout (default `false`)                 |
+| `switchToWorkspace` | `true` to switch to the target workspace of a moved window (default `false`), see below |
 
 ### Matching (at least one is required, all given ones must match)
 
@@ -86,6 +97,18 @@ are on all workspaces, so `workspace` is ignored for them.
 Use a fixed number of workspaces (Settings → Multitasking); with dynamic
 workspaces a target workspace may not exist yet at login, and the rule's
 workspace part is then skipped.
+
+### Rule options
+
+| Key                 | Values                                                                    |
+|---------------------|---------------------------------------------------------------------------|
+| `switchToWorkspace` | `true` or `false`; overrides the global `switchToWorkspace` for this rule |
+
+With `switchToWorkspace`, moving a new window to its `workspace` also switches
+you to that workspace and focuses the window, so a freshly launched app doesn't
+seem to disappear. This happens only once per window: if you switch away right
+after launching the app, you stay where you are. It has no effect on rules
+without `workspace`, or on windows that are on all workspaces.
 
 ## Finding the right values
 
