@@ -1,0 +1,48 @@
+name: Lint
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  shexli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      # The PyPI release (0.2.1) hard-codes GNOME 50 as the newest version;
+      # upstream derives it from the date, so install from extensions-web.
+      - name: Install shexli
+        run: >-
+          pip install
+          "git+https://gitlab.gnome.org/Infrastructure/extensions-web.git@master#subdirectory=shexli"
+
+      - name: Pack extension
+        id: pack
+        run: echo "zip=$(.github/scripts/pack.sh)" >> "$GITHUB_OUTPUT"
+
+      - name: Run shexli
+        env:
+          ZIP: ${{ steps.pack.outputs.zip }}
+        run: |
+          shexli "$ZIP"
+          shexli --format json "$ZIP" > shexli.json
+
+          # Annotate findings inline on the commit / PR.
+          jq -r '.findings[] | . as $f | .evidence[0] as $e
+            | "::\(if $f.severity == "error" then "error" else "warning" end) file=\($e.path | sub("^.*\\.zip:"; "")),line=\($e.line // 1),title=\($f.rule_id)::\($f.message)"' shexli.json
+
+          # shexli always exits 0, so fail the job ourselves on errors.
+          errors=$(jq '.summary.severity_counts.error // 0' shexli.json)
+          if [ "$errors" -gt 0 ]; then
+            echo "shexli reported $errors error(s)"
+            exit 1
+          fi
