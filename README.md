@@ -6,11 +6,11 @@ afterwards stay where you put them.
 
 ## Install (GNOME 50/51, Wayland)
 
-Download `window-pinner@franzs.github.com.shell-extension.zip` from the
-[latest release](../../releases/latest), then:
+Download `window-pinner@franzs.github.com-v<version>.shell-extension.zip`
+from the [latest release](../../releases/latest), then:
 
 ```bash
-gnome-extensions install --force window-pinner@franzs.github.com.zip
+gnome-extensions install --force window-pinner@franzs.github.com-v<version>.shell-extension.zip
 # Wayland can't restart the shell: log out and back in, then
 gnome-extensions enable window-pinner@franzs.github.com
 ```
