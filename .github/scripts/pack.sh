@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Builds the extension ZIP the same way `gnome-extensions pack` would name it.
+# Builds the extension ZIP, named like `gnome-extensions pack` would name it
+# plus the version from metadata.json, e.g. <uuid>-v1.shell-extension.zip.
 # Prints the path of the created ZIP on stdout.
 set -euo pipefail
 
 out_dir="${1:-dist}"
 uuid="$(jq -r '.uuid' metadata.json)"
-zip_path="${out_dir}/${uuid}.shell-extension.zip"
+version="$(jq -r '.version' metadata.json)"
+zip_path="${out_dir}/${uuid}-v${version}.shell-extension.zip"
 
 files=(metadata.json ./*.js)
 for optional in stylesheet.css schemas locale icons; do
