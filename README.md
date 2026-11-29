@@ -6,11 +6,25 @@ afterwards stay where you put them.
 
 ## Install (GNOME 50/51, Wayland)
 
+Download `window-pinner@franzs.github.com.shell-extension.zip` from the
+[latest release](../../releases/latest), then:
+
 ```bash
 gnome-extensions install --force window-pinner@franzs.github.com.zip
 # Wayland can't restart the shell: log out and back in, then
 gnome-extensions enable window-pinner@franzs.github.com
 ```
+
+To build the ZIP from a checkout instead, run `.github/scripts/pack.sh`; it
+writes the ZIP to `dist/`.
+
+## Releases
+
+Every merge to `main` publishes a GitHub release `v<version>`, where
+`<version>` is the `version` field in `metadata.json`. If a release for that
+version already exists, nothing is published, so bump `version` in the branch
+you want to release. Pushes to other branches are checked with
+[shexli](https://pypi.org/project/shexli/).
 
 ## Configure
 
