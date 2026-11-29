@@ -18,6 +18,26 @@ gnome-extensions enable window-pinner@franzs.github.com
 To build the ZIP from a checkout instead, run `.github/scripts/pack.sh`; it
 writes the ZIP to `dist/`.
 
+### Disable conflicting extensions
+
+Other extensions that move new windows fight with Window Pinner over where a
+window ends up. Disable them when you use Window Pinner:
+
+| Extension                                                                             | UUID                                                          |
+|---------------------------------------------------------------------------------------|---------------------------------------------------------------|
+| [Auto Move Windows](https://extensions.gnome.org/extension/16/auto-move-windows/)     | `auto-move-windows@gnome-shell-extensions.gcampax.github.com` |
+| [Smart Auto Move](https://extensions.gnome.org/extension/4736/smart-auto-move/)       | `smart-auto-move@khimaros.com`                                |
+| [Smart Auto Move NG](https://extensions.gnome.org/extension/8149/smart-auto-move-ng/) | `SmartAutoMoveNG@lauinger-clan.de`                            |
+
+```bash
+gnome-extensions disable auto-move-windows@gnome-shell-extensions.gcampax.github.com
+gnome-extensions disable smart-auto-move@khimaros.com
+gnome-extensions disable SmartAutoMoveNG@lauinger-clan.de
+```
+
+Disabling an extension that isn't installed just prints an error and does no
+harm. You can also turn them off in the Extensions app.
+
 ## Releases
 
 Every merge to `main` publishes a GitHub release `v<version>`, where
