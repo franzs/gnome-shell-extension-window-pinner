@@ -29,6 +29,8 @@ export default class WindowPinnerExtension extends Extension {
 
         this._configFile = Gio.File.new_for_path(GLib.build_filenamev(
             [GLib.get_user_config_dir(), CONFIG_DIR, CONFIG_NAME]));
+        this._cancellable = new Gio.Cancellable();
+        this._loadSerial = 0;
         this._loadConfig();
 
         // Reload the rules automatically when the file changes.
@@ -63,6 +65,10 @@ export default class WindowPinnerExtension extends Extension {
             this._untrack(win);
         for (const win of [...this._settling.keys()])
             this._stopSettling(win);
+        if (this._cancellable) {
+            this._cancellable.cancel();
+            this._cancellable = null;
+        }
         this._reloadId = 0;
         this._rules = [];
         this._configFile = null;
@@ -117,22 +123,35 @@ export default class WindowPinnerExtension extends Extension {
     }
 
     _loadConfig() {
-        const path = this._configFile.get_path();
-        if (!this._configFile.query_exists(null)) {
-            this._rules = [];
-            this._log(`no config file at ${path}, nothing to do`);
-            return;
-        }
+        const file = this._configFile;
+        const path = file.get_path();
+        // Only the most recently started load may apply its result.
+        const serial = ++this._loadSerial;
+        const cancellable = this._cancellable;
 
-        let config;
-        try {
-            const [, bytes] = this._configFile.load_contents(null);
-            config = JSON.parse(new TextDecoder().decode(bytes));
-        } catch (e) {
-            this._configError(`could not read ${path}: ${e.message}`);
-            return;  // keep the previous rules
-        }
+        file.load_contents_async(cancellable, (_file, result) => {
+            let config;
+            try {
+                const [, bytes] = file.load_contents_finish(result);
+                config = JSON.parse(new TextDecoder().decode(bytes));
+            } catch (e) {
+                if (cancellable.is_cancelled() || serial !== this._loadSerial)
+                    return;  // extension was disabled or a newer load started
+                if (e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND)) {
+                    this._rules = [];
+                    this._log(`no config file at ${path}, nothing to do`);
+                    return;
+                }
+                this._configError(`could not read ${path}: ${e.message}`);
+                return;  // keep the previous rules
+            }
+            if (cancellable.is_cancelled() || serial !== this._loadSerial)
+                return;
+            this._applyConfig(config, path);
+        });
+    }
 
+    _applyConfig(config, path) {
         const rules = [];
         const list = Array.isArray(config?.rules) ? config.rules : [];
         list.forEach((r, i) => {
