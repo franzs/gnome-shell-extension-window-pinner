@@ -55,8 +55,9 @@ automatically when you save it, so there's no need to log out after changes.
 {
   "debug": true,
   "rules": [
-    { "wmClass": "firefox", "monitor": "primary", "workspace": 3 },
-    { "wmClass": "org.gnome.Ptyxis", "title": "^htop", "monitor": "DP-2" }
+    { "wmClass": "org.gnome.Terminal", "monitor": "DP-2" },
+    { "wmClass": "org.mozilla.firefox", "monitor": "primary", "workspace": 3 },
+    { "wmClass": "net.thunderbird.Thunderbird", "monitor": "primary", "workspace": 4 }
   ]
 }
 ```
